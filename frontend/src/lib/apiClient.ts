@@ -1,4 +1,4 @@
-import { frontendEnv } from './env';
+import { frontendEnv, isBackendConfigured } from './env';
 import { getSupabaseClient, readStoredAccessToken } from './supabase';
 
 export class ApiClientError extends Error {
@@ -52,6 +52,14 @@ export async function apiRequest<T>(
     skipAuth?: boolean;
   } = {}
 ): Promise<ApiEnvelope<T>> {
+  if (!isBackendConfigured()) {
+    throw new ApiClientError(
+      503,
+      'BACKEND_URL_NOT_CONFIGURED',
+      'Backend API URL (VITE_API_BASE_URL) is not configured in Vercel Environment Variables yet.'
+    );
+  }
+
   const baseUrl = frontendEnv.apiBaseUrl.replace(/\/+$/, '');
   const url = `${baseUrl}${path}`;
 

@@ -27,3 +27,17 @@ export function isSupabaseConfigured(): boolean {
       !frontendEnv.supabaseAnonKey.includes('your-supabase-anon')
   );
 }
+
+export function isBackendConfigured(): boolean {
+  if (frontendEnv.apiBaseUrl) {
+    return true;
+  }
+  if (
+    import.meta.env.PROD &&
+    typeof window !== 'undefined' &&
+    window.location.hostname.endsWith('.vercel.app')
+  ) {
+    return false;
+  }
+  return true;
+}

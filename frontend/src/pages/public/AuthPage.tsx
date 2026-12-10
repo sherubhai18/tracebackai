@@ -44,7 +44,7 @@ export function AuthPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
 
-  const { user, configured, error: authError, clearError, refreshUser } = useAuth();
+  const { user, configured, backendConfigured, error: authError, clearError, refreshUser } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -229,13 +229,22 @@ export function AuthPage() {
                 : 'Enter your registered email address to receive recovery instructions.'}
           </p>
 
-          {!configured && (
+          {(!configured || !backendConfigured) && (
             <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
               <div>
-                <strong>Configuration required:</strong> Add <code>VITE_SUPABASE_URL</code> and{' '}
-                <code>VITE_SUPABASE_ANON_KEY</code> to <code>frontend/.env</code> locally or in your
-                hosting provider&apos;s Environment Variables (then redeploy).
+                <strong>Configuration required:</strong>{' '}
+                {!configured ? (
+                  <>
+                    Add <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code>
+                  </>
+                ) : (
+                  <>
+                    Add <code>VITE_API_BASE_URL</code> (your deployed backend URL)
+                  </>
+                )}{' '}
+                to <code>frontend/.env</code> locally or in your hosting provider&apos;s Environment
+                Variables (then redeploy).
               </div>
             </div>
           )}

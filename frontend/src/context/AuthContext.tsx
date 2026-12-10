@@ -9,7 +9,7 @@ import {
 } from 'react';
 import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js';
 import { apiRequest } from '../lib/apiClient';
-import { isSupabaseConfigured } from '../lib/env';
+import { isBackendConfigured, isSupabaseConfigured } from '../lib/env';
 import {
   getSupabaseClient,
   hasLikelySupabaseSession,
@@ -21,6 +21,7 @@ interface AuthContextValue {
   user: UserProfile | null;
   loading: boolean;
   configured: boolean;
+  backendConfigured: boolean;
   unreadNotifications: number;
   pendingMatchesCount: number;
   error: string | null;
@@ -34,14 +35,18 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const configured = isSupabaseConfigured();
+  const backendConfigured = isBackendConfigured();
   const [user, setUser] = useState<UserProfile | null>(null);
-  const [loading, setLoading] = useState(() => hasLikelySupabaseSession());
+  const [loading, setLoading] = useState(
+    () => configured && backendConfigured && hasLikelySupabaseSession()
+  );
   const [error, setError] = useState<string | null>(null);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [pendingMatchesCount, setPendingMatchesCount] = useState(0);
-  const configured = isSupabaseConfigured();
 
   const lastVerifiedTokenRef = useRef<string | null>(null);
+  const failedTokenRef = useRef<string | null>(null);
   const inFlightTokenRef = useRef<string | null>(null);
   const badgesSyncedRef = useRef(false);
   const badgeTimerRef = useRef<number | null>(null);
@@ -76,16 +81,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const verifyTokenAndLoadProfile = useCallback(
     async (accessToken: string | null, options: { force?: boolean; silent?: boolean } = {}) => {
-      if (!configured || !accessToken) {
+      if (!configured || !backendConfigured || !accessToken) {
         lastVerifiedTokenRef.current = null;
         inFlightTokenRef.current = null;
+        if (options.force && configured && !backendConfigured) {
+          setError(
+            'Backend API URL (VITE_API_BASE_URL) is not configured in Vercel Environment Variables yet.'
+          );
+        }
         setUser(null);
         setLoading(false);
         return;
       }
 
       if (!options.force) {
-        if (lastVerifiedTokenRef.current === accessToken) {
+        if (
+          lastVerifiedTokenRef.current === accessToken ||
+          failedTokenRef.current === accessToken
+        ) {
           setLoading(false);
           return;
         }
@@ -102,6 +115,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         setError(null);
         const me = await apiRequest<UserProfile>('/api/v1/me');
+        failedTokenRef.current = null;
         lastVerifiedTokenRef.current = accessToken;
         setUser(me.data);
 
@@ -119,6 +133,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       } catch (err) {
         lastVerifiedTokenRef.current = null;
+        failedTokenRef.current = accessToken;
         setUser(null);
         const message =
           err instanceof Error ? err.message : 'Unable to verify your session with the backend.';
@@ -135,7 +150,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setLoading(false);
       }
     },
-    [configured, refreshBadges, user]
+    [backendConfigured, configured, refreshBadges, user]
   );
 
   const ensureAuthSubscription = useCallback(async () => {
@@ -151,6 +166,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } = supabase.auth.onAuthStateChange((event, session) => {
         if (!session) {
           lastVerifiedTokenRef.current = null;
+          failedTokenRef.current = null;
           inFlightTokenRef.current = null;
           badgesSyncedRef.current = false;
           setUser(null);
@@ -182,7 +198,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [ensureAuthSubscription, verifyTokenAndLoadProfile]);
 
   useEffect(() => {
-    if (!configured || !hasLikelySupabaseSession()) {
+    if (!configured || !backendConfigured || !hasLikelySupabaseSession()) {
       setLoading(false);
       return () => {
         if (badgeTimerRef.current !== null) {
@@ -218,7 +234,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       authSubscriptionRef.current?.unsubscribe();
       authSubscriptionRef.current = null;
     };
-  }, [configured, ensureAuthSubscription, verifyTokenAndLoadProfile]);
+  }, [backendConfigured, configured, ensureAuthSubscription, verifyTokenAndLoadProfile]);
 
   // Subscribe to permitted real-time notifications for the signed-in user
   useEffect(() => {
@@ -262,6 +278,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await supabase.auth.signOut();
     }
     lastVerifiedTokenRef.current = null;
+    failedTokenRef.current = null;
     inFlightTokenRef.current = null;
     badgesSyncedRef.current = false;
     setUser(null);
@@ -273,6 +290,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user,
         loading,
         configured,
+        backendConfigured,
         unreadNotifications,
         pendingMatchesCount,
         error,

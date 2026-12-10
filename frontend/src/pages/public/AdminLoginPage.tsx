@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Eye, EyeOff, Lock, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Lock, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { getSupabaseClient } from '../../lib/supabase';
 import { BrandLogo, Button } from '../../components/ui/Primitives';
@@ -13,7 +13,7 @@ export function AdminLoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const { user, error: authError, clearError, refreshUser, signOut } = useAuth();
+  const { user, backendConfigured, error: authError, clearError, refreshUser, signOut } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -90,6 +90,16 @@ export function AdminLoginPage() {
                 >
                   Sign out to switch account
                 </button>
+              </div>
+            </div>
+          )}
+
+          {!backendConfigured && (
+            <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900">
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+              <div>
+                <strong>Configuration required:</strong> Add <code>VITE_API_BASE_URL</code> (your
+                deployed backend URL) in Vercel Environment Variables and redeploy.
               </div>
             </div>
           )}

@@ -99,9 +99,45 @@ function productionPreviewPlugin(): Plugin {
   };
 }
 
+function inlineCssPlugin(): Plugin {
+  return {
+    name: 'traceback-inline-css',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle(_options, bundle) {
+      const htmlChunk = bundle['index.html'];
+      if (!htmlChunk || htmlChunk.type !== 'asset' || typeof htmlChunk.source !== 'string') {
+        return;
+      }
+
+      const cssLinkRegex = /<link\b[^>]*>/gi;
+      htmlChunk.source = htmlChunk.source.replace(cssLinkRegex, (tag) => {
+        if (!/rel=["']stylesheet["']/i.test(tag)) {
+          return tag;
+        }
+        const hrefMatch = tag.match(/href=["']\/?([^"']+\.css)["']/i);
+        if (!hrefMatch?.[1]) {
+          return tag;
+        }
+        const assetKey = hrefMatch[1].replace(/^\/+/, '');
+        const cssAsset = bundle[assetKey];
+        if (!cssAsset || cssAsset.type !== 'asset') {
+          return tag;
+        }
+        const cssText =
+          typeof cssAsset.source === 'string'
+            ? cssAsset.source
+            : Buffer.from(cssAsset.source).toString('utf8');
+        delete bundle[assetKey];
+        return `<style>${cssText.replace(/<\/style/gi, '<\\/style')}</style>`;
+      });
+    }
+  };
+}
+
 export default defineConfig({
   envPrefix: ['VITE_', 'NEXT_PUBLIC_'],
-  plugins: [react(), tailwindcss(), productionPreviewPlugin()],
+  plugins: [react(), tailwindcss(), inlineCssPlugin(), productionPreviewPlugin()],
   build: {
     rollupOptions: {
       output: {
