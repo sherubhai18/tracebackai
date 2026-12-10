@@ -20,6 +20,7 @@ import type { UserProfile } from '../types/domain';
 interface AuthContextValue {
   user: UserProfile | null;
   loading: boolean;
+  hasActiveToken: boolean;
   configured: boolean;
   backendConfigured: boolean;
   unreadNotifications: number;
@@ -38,6 +39,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const configured = isSupabaseConfigured();
   const backendConfigured = isBackendConfigured();
   const [user, setUser] = useState<UserProfile | null>(null);
+  const [hasActiveToken, setHasActiveToken] = useState(
+    () => configured && backendConfigured && Boolean(readStoredAccessToken())
+  );
   const [loading, setLoading] = useState(
     () => configured && backendConfigured && hasLikelySupabaseSession()
   );
@@ -117,6 +121,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const me = await apiRequest<UserProfile>('/api/v1/me');
         failedTokenRef.current = null;
         lastVerifiedTokenRef.current = accessToken;
+        setHasActiveToken(true);
         setUser(me.data);
 
         // Defer secondary badge calls briefly so /app dashboard can supply them from /dashboard without duplicate API requests
@@ -134,6 +139,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } catch (err) {
         lastVerifiedTokenRef.current = null;
         failedTokenRef.current = accessToken;
+        setHasActiveToken(false);
         setUser(null);
         const message =
           err instanceof Error ? err.message : 'Unable to verify your session with the backend.';
@@ -169,6 +175,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           failedTokenRef.current = null;
           inFlightTokenRef.current = null;
           badgesSyncedRef.current = false;
+          setHasActiveToken(false);
           setUser(null);
           setUnreadNotifications(0);
           setPendingMatchesCount(0);
@@ -209,27 +216,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     let cancelled = false;
+    let deferredSubTimer: number | null = null;
 
     const fastToken = readStoredAccessToken();
-    queueMicrotask(() => {
-      if (cancelled) return;
-      if (fastToken) {
-        // Verify immediately in parallel while Supabase JS SDK finishes lazy-loading
-        void verifyTokenAndLoadProfile(fastToken);
-      }
-
+    const bindSubscription = () => {
       void ensureAuthSubscription().then(async (supabase) => {
         if (cancelled || !supabase) return;
         const { data } = await supabase.auth.getSession();
         if (cancelled) return;
-        await verifyTokenAndLoadProfile(data.session?.access_token ?? null, {
+        const activeToken = data.session?.access_token ?? null;
+        setHasActiveToken(Boolean(activeToken));
+        await verifyTokenAndLoadProfile(activeToken, {
           silent: Boolean(fastToken)
         });
       });
+    };
+
+    queueMicrotask(() => {
+      if (cancelled) return;
+      if (fastToken) {
+        // Verify /api/v1/me immediately via fetch while deferring 233 KB Supabase SDK load until after paint
+        void verifyTokenAndLoadProfile(fastToken);
+        deferredSubTimer = window.setTimeout(bindSubscription, 1500);
+      } else {
+        bindSubscription();
+      }
     });
 
     return () => {
       cancelled = true;
+      if (deferredSubTimer !== null) {
+        window.clearTimeout(deferredSubTimer);
+      }
       if (badgeTimerRef.current !== null) {
         window.clearTimeout(badgeTimerRef.current);
       }
@@ -246,28 +264,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let activeClient: SupabaseClient | null = null;
     let channel: RealtimeChannel | null = null;
 
-    void getSupabaseClient().then((supabase) => {
-      if (!active || !supabase) return;
-      activeClient = supabase;
-      channel = supabase
-        .channel(`user-notifications-${user.id}`)
-        .on(
-          'postgres_changes',
-          {
-            event: '*',
-            schema: 'public',
-            table: 'notifications',
-            filter: `user_id=eq.${user.id}`
-          },
-          () => {
-            void refreshBadges();
-          }
-        )
-        .subscribe();
-    });
+    const timerId = window.setTimeout(() => {
+      void getSupabaseClient().then((supabase) => {
+        if (!active || !supabase) return;
+        activeClient = supabase;
+        channel = supabase
+          .channel(`user-notifications-${user.id}`)
+          .on(
+            'postgres_changes',
+            {
+              event: '*',
+              schema: 'public',
+              table: 'notifications',
+              filter: `user_id=eq.${user.id}`
+            },
+            () => {
+              void refreshBadges();
+            }
+          )
+          .subscribe();
+      });
+    }, 1500);
 
     return () => {
       active = false;
+      window.clearTimeout(timerId);
       if (activeClient && channel) {
         void activeClient.removeChannel(channel);
       }
@@ -283,6 +304,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     failedTokenRef.current = null;
     inFlightTokenRef.current = null;
     badgesSyncedRef.current = false;
+    setHasActiveToken(false);
     setUser(null);
   }, []);
 
@@ -291,6 +313,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         user,
         loading,
+        hasActiveToken,
         configured,
         backendConfigured,
         unreadNotifications,

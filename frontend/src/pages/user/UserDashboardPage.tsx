@@ -59,7 +59,7 @@ export function UserDashboardPage() {
 
   useAsyncEffect(loadDashboard);
 
-  const firstName = user?.full_name?.split(' ')[0] ?? 'there';
+  const firstName = user?.full_name?.split(' ')[0] ?? 'Member';
 
   return (
     <PortalLayout

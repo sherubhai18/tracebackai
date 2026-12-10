@@ -11,6 +11,7 @@ const loadUserDashboardPage = () =>
 if (typeof window !== 'undefined') {
   const path = window.location.pathname;
   if (path === '/app') {
+    void import('./layouts/PortalLayout');
     void loadUserDashboardPage();
   }
 }
@@ -93,9 +94,14 @@ function ProtectedRoute({
   requiredRole?: 'USER' | 'ADMIN';
   redirectTo?: string;
 }) {
-  const { user, loading } = useAuth();
+  const { user, loading, hasActiveToken } = useAuth();
 
   if (loading) {
+    // Allow member shell routes (/app/*) with a valid local bearer token to paint and fetch data
+    // in parallel with /api/v1/me, while Admin routes strictly wait for server role verification.
+    if (!requiredRole && hasActiveToken) {
+      return <>{children}</>;
+    }
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#FAFAFC] p-6">
         <div className="w-full max-w-sm">

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import process from 'node:process';
 import zlib from 'node:zlib';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -100,14 +101,37 @@ function productionPreviewPlugin(): Plugin {
 }
 
 function inlineCssPlugin(): Plugin {
+  let apiOrigin: string | null = null;
+
   return {
     name: 'traceback-inline-css',
     apply: 'build',
     enforce: 'post',
+    configResolved(resolvedConfig) {
+      const rawApiUrl =
+        resolvedConfig.env.VITE_API_BASE_URL ||
+        resolvedConfig.env.NEXT_PUBLIC_API_BASE_URL ||
+        process.env.VITE_API_BASE_URL ||
+        '';
+      if (rawApiUrl) {
+        try {
+          apiOrigin = new URL(rawApiUrl).origin;
+        } catch {
+          apiOrigin = null;
+        }
+      }
+    },
     generateBundle(_options, bundle) {
       const htmlChunk = bundle['index.html'];
       if (!htmlChunk || htmlChunk.type !== 'asset' || typeof htmlChunk.source !== 'string') {
         return;
+      }
+
+      if (apiOrigin && !htmlChunk.source.includes(apiOrigin)) {
+        htmlChunk.source = htmlChunk.source.replace(
+          '</head>',
+          `  <link rel="preconnect" href="${apiOrigin}" crossorigin />\n  </head>`
+        );
       }
 
       const cssLinkRegex = /<link\b[^>]*>/gi;
