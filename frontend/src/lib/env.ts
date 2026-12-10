@@ -1,7 +1,22 @@
+const env = import.meta.env as Record<string, string | undefined>;
+
+function firstDefined(...keys: string[]): string {
+  for (const key of keys) {
+    const val = env[key]?.trim();
+    if (val) return val;
+  }
+  return '';
+}
+
 export const frontendEnv = {
-  supabaseUrl: (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() || '',
-  supabaseAnonKey: (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() || '',
-  apiBaseUrl: (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim() || ''
+  supabaseUrl: firstDefined('VITE_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL'),
+  supabaseAnonKey: firstDefined(
+    'VITE_SUPABASE_ANON_KEY',
+    'VITE_SUPABASE_PUBLISHABLE_KEY',
+    'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY',
+    'NEXT_PUBLIC_SUPABASE_ANON_KEY'
+  ),
+  apiBaseUrl: firstDefined('VITE_API_BASE_URL', 'NEXT_PUBLIC_API_BASE_URL')
 };
 
 export function isSupabaseConfigured(): boolean {

@@ -260,19 +260,39 @@ export class GeminiAiService implements AiService {
     return Boolean(this.client);
   }
 
-  private async callModelWithRetry<T>(fn: (signal: AbortSignal) => Promise<T>): Promise<T> {
-    const attempt = () => this.runWithTimeout(fn);
-    try {
-      return await attempt();
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : '';
-      const status = (err as { status?: number })?.status;
-      if (status === 503 || msg.includes('503') || msg.includes('high demand')) {
-        await new Promise((resolve) => setTimeout(resolve, 900));
-        return await attempt();
+  private async callModelWithFallback<T>(
+    fn: (modelName: string, signal: AbortSignal) => Promise<T>
+  ): Promise<{ result: T; modelName: string }> {
+    const candidates = Array.from(
+      new Set([this.model, 'gemini-3-flash-preview', 'gemini-flash-lite-latest'].filter(Boolean))
+    );
+
+    let lastErr: unknown;
+    for (let i = 0; i < candidates.length; i += 1) {
+      const candidate = candidates[i]!;
+      try {
+        const result = await this.runWithTimeout((signal) => fn(candidate, signal));
+        return { result, modelName: candidate };
+      } catch (err) {
+        lastErr = err;
+        const msg = err instanceof Error ? err.message : '';
+        const status = (err as { status?: number })?.status;
+        const shouldFallback =
+          status === 503 ||
+          status === 429 ||
+          status === 404 ||
+          msg.includes('503') ||
+          msg.includes('404') ||
+          msg.includes('UNAVAILABLE') ||
+          msg.includes('NOT_FOUND') ||
+          msg.includes('high demand');
+        if (!shouldFallback || i === candidates.length - 1) {
+          throw err;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 250));
       }
-      throw err;
     }
+    throw lastErr;
   }
 
   private async runWithTimeout<T>(fn: (signal: AbortSignal) => Promise<T>): Promise<T> {
@@ -319,10 +339,11 @@ export class GeminiAiService implements AiService {
     }
 
     let rawText: string | undefined;
+    let usedModel = this.model;
     try {
-      const response = await this.callModelWithRetry((abortSignal) =>
+      const { result: response, modelName } = await this.callModelWithFallback((model, abortSignal) =>
         this.client!.models.generateContent({
-          model: this.model,
+          model,
           contents: contents as Parameters<GoogleGenAI['models']['generateContent']>[0]['contents'],
           config: {
             temperature: 0.1,
@@ -333,6 +354,7 @@ export class GeminiAiService implements AiService {
         })
       );
       rawText = response.text;
+      usedModel = modelName;
     } catch (err) {
       if (err instanceof Error && err.name === 'AppError') throw err;
       logEvent('warn', 'Gemini analyzeItem request failed', {
@@ -349,7 +371,7 @@ export class GeminiAiService implements AiService {
 
     return {
       attributes: validated.data,
-      modelName: this.model,
+      modelName: usedModel,
       metadata: {
         schema_validated: true,
         has_image: Boolean(input.imageBytes),
@@ -381,9 +403,9 @@ export class GeminiAiService implements AiService {
     ].join('\n');
 
     try {
-      const response = await this.callModelWithRetry((abortSignal) =>
+      const { result: response } = await this.callModelWithFallback((model, abortSignal) =>
         this.client!.models.generateContent({
-          model: this.model,
+          model,
           contents: prompt,
           config: {
             temperature: 0.2,
@@ -448,9 +470,9 @@ export class GeminiAiService implements AiService {
     ].join('\n');
 
     try {
-      const response = await this.callModelWithRetry((abortSignal) =>
+      const { result: response } = await this.callModelWithFallback((model, abortSignal) =>
         this.client!.models.generateContent({
-          model: this.model,
+          model,
           contents: prompt,
           config: {
             temperature: 0.1,
@@ -513,9 +535,9 @@ export class GeminiAiService implements AiService {
     }));
 
     try {
-      const response = await this.callModelWithRetry((abortSignal) =>
+      const { result: response, modelName } = await this.callModelWithFallback((model, abortSignal) =>
         this.client!.models.generateContent({
-          model: this.model,
+          model,
           contents,
           config: {
             systemInstruction,
@@ -531,7 +553,7 @@ export class GeminiAiService implements AiService {
         throw Errors.aiInvalid('AI assistant returned an empty response.');
       }
 
-      return { reply: text, modelName: this.model };
+      return { reply: text, modelName };
     } catch (err) {
       if (err instanceof Error && err.name === 'AppError') throw err;
       logEvent('warn', 'Gemini assistant chat failed', {

@@ -234,7 +234,8 @@ export function AuthPage() {
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
               <div>
                 <strong>Configuration required:</strong> Add <code>VITE_SUPABASE_URL</code> and{' '}
-                <code>VITE_SUPABASE_ANON_KEY</code> to <code>frontend/.env</code>.
+                <code>VITE_SUPABASE_ANON_KEY</code> to <code>frontend/.env</code> locally or in your
+                hosting provider&apos;s Environment Variables (then redeploy).
               </div>
             </div>
           )}
