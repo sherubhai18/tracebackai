@@ -110,6 +110,7 @@ describe('TRACEBACK AI Frontend UI, Security Separation, and WCAG Accessibility'
 
   it('evaluates environment configuration helpers safely', () => {
     expect(typeof isSupabaseConfigured()).toBe('boolean');
-    expect(typeof isBackendConfigured()).toBe('boolean');
+    expect(isBackendConfigured('localhost')).toBe(true);
+    expect(isBackendConfigured('tracebackai-phi.vercel.app')).toBe(false);
   });
 });

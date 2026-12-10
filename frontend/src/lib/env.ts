@@ -28,15 +28,12 @@ export function isSupabaseConfigured(): boolean {
   );
 }
 
-export function isBackendConfigured(): boolean {
+export function isBackendConfigured(hostname?: string): boolean {
   if (frontendEnv.apiBaseUrl) {
     return true;
   }
-  if (
-    import.meta.env.PROD &&
-    typeof window !== 'undefined' &&
-    window.location.hostname.endsWith('.vercel.app')
-  ) {
+  const host = hostname ?? (typeof window !== 'undefined' ? window.location.hostname : '');
+  if (host.endsWith('.vercel.app')) {
     return false;
   }
   return true;
