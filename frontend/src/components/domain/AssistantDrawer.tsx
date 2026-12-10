@@ -111,7 +111,7 @@ export function AssistantDrawer({
           ))}
 
           {sending && (
-            <div className="max-w-[75%] rounded-2xl rounded-tl-sm border border-[#EAE4FA] bg-[#F7F5FF] px-4 py-3 text-xs text-[#64748B]">
+            <div className="max-w-[75%] rounded-2xl rounded-tl-sm border border-[#EAE4FA] bg-[#F7F5FF] px-4 py-3 text-xs text-[#475569]">
               Thinking with Gemini...
             </div>
           )}

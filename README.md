@@ -106,3 +106,12 @@ gcloud run deploy traceback-ai-api \
   --set-env-vars SUPABASE_URL=...,SUPABASE_SERVICE_ROLE_KEY=...,GEMINI_API_KEY=...,FRONTEND_ORIGIN=https://your-frontend-domain
 ```
 Then deploy `frontend/dist` with `VITE_API_BASE_URL` pointing to the Cloud Run service URL.
+
+## Hackathon Evaluation Checklist
+
+- **Code Quality & Modular Monolith:** Strictly typed TypeScript (`tsc --noEmit` clean across backend and frontend), clean route/service/repository separation, Zod schema validation on every endpoint, and database-backed state-transition guards.
+- **Security & Privacy:** Server-side `GEMINI_API_KEY` and `SUPABASE_SERVICE_ROLE_KEY` isolation, PostgreSQL Row Level Security, zero browser access to `private_item_clues`, ES256/RS256 JWKS verification, Member-only Google OAuth (`USER` role only; `ADMIN` requires email/password), Helmet headers, CORS origin enforcement, PostgreSQL-backed rate limits, idempotency keys, and append-only audit logs.
+- **Efficiency & Performance:** Route- and vendor-level code splitting (`React.lazy`), gzip/brotli asset delivery, immutable asset caching, responsive images, self-hosted `Inter` WOFF2 font, deduplicated `/api/v1/me` session loading, and local asymmetric JWKS verification.
+- **Accessibility:** Semantic landmarks (`<header>`, `<nav>`, `<main>`), explicit `alt` attributes, labeled form inputs, WCAG AA contrast across light and lavender surfaces, keyboard focus indicators, and valid touch targets (`>= 32x32px`) without nested interactive elements.
+- **Google Services Integration:** Google Gemini API (`@google/genai`, `v1beta`) for schema-validated image attribute extraction, non-leaking verification Q&A, and Recovery Assistant chat; Google OAuth 2.0 for Member sign-in; Google Cloud Run containerization (`Dockerfile`, `backend/Dockerfile`).
+- **Testing:** Automated Vitest + Supertest security, matching, state-machine, Gemini schema/fallback validation, and Express entrypoint checks (`npm test`).

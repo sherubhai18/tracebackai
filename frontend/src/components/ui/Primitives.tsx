@@ -39,19 +39,11 @@ export function BrandLogo({
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 type ButtonSize = 'sm' | 'md' | 'lg';
 
-export function Button({
-  variant = 'primary',
-  size = 'md',
-  loading = false,
-  className = '',
-  disabled,
-  children,
-  ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: ButtonVariant;
-  size?: ButtonSize;
-  loading?: boolean;
-}) {
+export function buttonClasses(
+  variant: ButtonVariant = 'primary',
+  size: ButtonSize = 'md',
+  className = ''
+): string {
   const base =
     'inline-flex items-center justify-center gap-2 rounded-xl font-medium tracking-[-0.01em] transition-all duration-150 cursor-pointer disabled:cursor-not-allowed disabled:opacity-55';
   const variants: Record<ButtonVariant, string> = {
@@ -68,9 +60,25 @@ export function Button({
     lg: 'h-12 px-6 text-sm'
   };
 
+  return `${base} ${variants[variant]} ${sizes[size]} ${className}`.trim();
+}
+
+export function Button({
+  variant = 'primary',
+  size = 'md',
+  loading = false,
+  className = '',
+  disabled,
+  children,
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  loading?: boolean;
+}) {
   return (
     <button
-      className={`${base} ${variants[variant]} ${sizes[size]} ${className}`}
+      className={buttonClasses(variant, size, className)}
       disabled={disabled || loading}
       {...props}
     >

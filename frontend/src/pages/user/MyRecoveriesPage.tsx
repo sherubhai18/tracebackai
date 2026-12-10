@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Calendar, CheckCircle2, MapPin, PackageCheck } from 'lucide-react';
 import { PortalLayout } from '../../layouts/PortalLayout';
 import { apiRequest } from '../../lib/apiClient';
-import { Button, Card } from '../../components/ui/Primitives';
+import { Button, Card, buttonClasses } from '../../components/ui/Primitives';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { EmptyState, ErrorBanner, LoadingState } from '../../components/ui/Feedback';
 import type { RecoveryItem } from '../../types/domain';
@@ -90,8 +90,8 @@ export function MyRecoveriesPage() {
           title="No recovery cases yet"
           description="Once an ownership claim is verified and approved by an administrator, handover coordination and recovery tracking appear here."
           action={
-            <Link to="/app/verification">
-              <Button>Go to Verification Center</Button>
+            <Link to="/app/verification" className={buttonClasses('primary', 'md')}>
+              Go to Verification Center
             </Link>
           }
         />

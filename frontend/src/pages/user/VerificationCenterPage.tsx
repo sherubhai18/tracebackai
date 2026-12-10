@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { PortalLayout } from '../../layouts/PortalLayout';
 import { apiRequest } from '../../lib/apiClient';
-import { Button, Card } from '../../components/ui/Primitives';
+import { Button, Card, buttonClasses } from '../../components/ui/Primitives';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { EmptyState, ErrorBanner, LoadingState } from '../../components/ui/Feedback';
 import type { ClaimSummary, SanitizedVerificationSession } from '../../types/domain';
@@ -159,8 +159,8 @@ export function VerificationCenterPage() {
           title="No active ownership claims"
           description="When you open a claim on a candidate match from AI Matches, your private verification questions will appear here."
           action={
-            <Link to="/app/matches">
-              <Button>Review AI Matches</Button>
+            <Link to="/app/matches" className={buttonClasses('primary', 'md')}>
+              Review AI Matches
             </Link>
           }
         />
@@ -376,14 +376,14 @@ export function VerificationCenterPage() {
                         </div>
                         <p className="mt-2 text-sm text-[#241A3A]">{activeSession.user_summary}</p>
                         {activeSession.review_reason && (
-                          <p className="mt-2 text-xs text-[#64748B]">
+                          <p className="mt-2 text-xs text-[#475569]">
                             Administrator Note: {activeSession.review_reason}
                           </p>
                         )}
                         {activeSession.claim_status === 'recovery_in_progress' && (
                           <div className="mt-3">
-                            <Link to="/app/recoveries">
-                              <Button size="sm">Track Recovery Handover →</Button>
+                            <Link to="/app/recoveries" className={buttonClasses('primary', 'sm')}>
+                              Track Recovery Handover →
                             </Link>
                           </div>
                         )}

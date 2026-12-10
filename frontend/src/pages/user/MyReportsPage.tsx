@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Eye, Plus, RefreshCw, Sparkles } from 'lucide-react';
 import { PortalLayout } from '../../layouts/PortalLayout';
 import { apiRequest } from '../../lib/apiClient';
-import { Button, Card } from '../../components/ui/Primitives';
+import { Button, Card, buttonClasses } from '../../components/ui/Primitives';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { EmptyState, ErrorBanner, LoadingState, Modal, Pagination } from '../../components/ui/Feedback';
 import type { ReportSummary } from '../../types/domain';
@@ -110,10 +110,11 @@ export function MyReportsPage() {
             <option value="closed">Closed</option>
           </select>
 
-          <Link to={tab === 'lost' ? '/app/report-lost' : '/app/report-found'}>
-            <Button size="sm">
-              <Plus className="h-4 w-4" /> Report {tab === 'lost' ? 'Lost' : 'Found'}
-            </Button>
+          <Link
+            to={tab === 'lost' ? '/app/report-lost' : '/app/report-found'}
+            className={buttonClasses('primary', 'sm')}
+          >
+            <Plus className="h-4 w-4" /> Report {tab === 'lost' ? 'Lost' : 'Found'}
           </Link>
         </div>
       </div>
@@ -131,8 +132,11 @@ export function MyReportsPage() {
           title={`No ${tab} reports found`}
           description={`You have not submitted any ${tab} item reports matching the current filter.`}
           action={
-            <Link to={tab === 'lost' ? '/app/report-lost' : '/app/report-found'}>
-              <Button>Report {tab === 'lost' ? 'Lost' : 'Found'} Item</Button>
+            <Link
+              to={tab === 'lost' ? '/app/report-lost' : '/app/report-found'}
+              className={buttonClasses('primary', 'md')}
+            >
+              Report {tab === 'lost' ? 'Lost' : 'Found'} Item
             </Link>
           }
         />

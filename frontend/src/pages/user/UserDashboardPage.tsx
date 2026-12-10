@@ -12,7 +12,7 @@ import {
 import { PortalLayout } from '../../layouts/PortalLayout';
 import { useAuth } from '../../context/AuthContext';
 import { apiRequest } from '../../lib/apiClient';
-import { Button, Card } from '../../components/ui/Primitives';
+import { buttonClasses, Card } from '../../components/ui/Primitives';
 import { MatchScorePill, StatusBadge } from '../../components/ui/StatusBadge';
 import { EmptyState, ErrorBanner } from '../../components/ui/Feedback';
 import type { MatchSummary, NotificationItem } from '../../types/domain';
@@ -262,10 +262,8 @@ export function UserDashboardPage() {
                         </p>
                       </div>
                     </div>
-                    <Link to="/app/matches">
-                      <Button size="sm" variant="secondary">
-                        Review
-                      </Button>
+                    <Link to="/app/matches" className={buttonClasses('secondary', 'sm')}>
+                      Review
                     </Link>
                   </div>
                 ))
