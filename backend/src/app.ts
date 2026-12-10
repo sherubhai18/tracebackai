@@ -2,9 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import cors from 'cors';
 import express, { type Express } from 'express';
-import helmet from 'helmet';
+import * as helmetModule from 'helmet';
 import { createCorsOptions } from './config/cors.js';
-import type { AppConfig } from './config/env.js';
+import { loadConfig, type AppConfig } from './config/env.js';
 import { GeminiAiService, type AiService } from './integrations/gemini/client.js';
 import { SupabaseRepository } from './integrations/supabase/supabaseRepository.js';
 import { createAuthenticateMiddleware } from './middleware/authenticate.js';
@@ -61,10 +61,15 @@ export function createApp(config: AppConfig, deps: AppDependencies = {}): Expres
   const verificationService = repo ? new VerificationService(repo, aiService) : null;
   const recoveryService = repo ? new RecoveryService(repo) : null;
 
+  const helmetMiddleware =
+    typeof (helmetModule as { default?: unknown }).default === 'function'
+      ? (helmetModule as unknown as { default: typeof helmetModule.default }).default
+      : (helmetModule as unknown as typeof helmetModule.default);
+
   app.set('trust proxy', 1);
   app.use(requestContext);
   app.use(
-    helmet({
+    helmetMiddleware({
       contentSecurityPolicy: false // Let frontend host / Vite manage CSP if serving static SPA
     })
   );
@@ -121,3 +126,6 @@ export function createApp(config: AppConfig, deps: AppDependencies = {}): Expres
 
   return app;
 }
+
+const defaultApp: Express = createApp(loadConfig());
+export default defaultApp;
