@@ -27,7 +27,13 @@ const MATCH_TRANSITIONS: Record<MatchStatus, MatchStatus[]> = {
 const CLAIM_TRANSITIONS: Record<ClaimStatus, ClaimStatus[]> = {
   submitted: ['verification_pending', 'review_required', 'rejected', 'withdrawn'],
   verification_pending: ['review_required', 'verification_supported', 'rejected', 'withdrawn'],
-  review_required: ['verification_supported', 'verification_pending', 'rejected', 'withdrawn'],
+  review_required: [
+    'verification_supported',
+    'recovery_in_progress',
+    'verification_pending',
+    'rejected',
+    'withdrawn'
+  ],
   verification_supported: ['recovery_in_progress', 'review_required', 'rejected'],
   recovery_in_progress: ['completed', 'review_required', 'rejected'],
   rejected: [],

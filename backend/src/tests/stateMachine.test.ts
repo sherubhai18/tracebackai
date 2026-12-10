@@ -18,6 +18,7 @@ describe('Workflow State Machines & Transition Authorization', () => {
     expect(() => assertMatchTransition('detected', 'claim_in_progress')).not.toThrow();
     expect(() => assertMatchTransition('closed', 'accepted')).toThrow();
     expect(() => assertClaimTransition('submitted', 'verification_pending')).not.toThrow();
+    expect(() => assertClaimTransition('review_required', 'recovery_in_progress')).not.toThrow();
     expect(() => assertClaimTransition('rejected', 'recovery_in_progress')).toThrow();
   });
 
