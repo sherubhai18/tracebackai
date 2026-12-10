@@ -1,0 +1,22 @@
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+backend/.env
+frontend/.env
+
+# Dependencies and build outputs
+node_modules/
+frontend/dist/
+backend/dist/
+coverage/
+*.tsbuildinfo
+
+# Logs, scratch, and OS artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+scratch/
+tmp/
+lh-*.json
