@@ -58,6 +58,7 @@ export function AdminAuditLogsPage() {
             <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
             <input
               type="text"
+              aria-label="Search audit logs by action or entity type"
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);

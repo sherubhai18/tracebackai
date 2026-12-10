@@ -148,12 +148,19 @@ export function AssistantDrawer({
         >
           <input
             type="text"
+            aria-label="Ask the TRACEBACK AI Assistant"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask about reporting, matches, or verification..."
             className="h-10 flex-1 rounded-xl border border-[#EAE4FA] px-3.5 text-sm text-[#241A3A] focus:border-[#6D3BE8] focus:outline-none"
           />
-          <Button type="submit" size="sm" loading={sending} disabled={!input.trim()}>
+          <Button
+            type="submit"
+            size="sm"
+            aria-label="Send message"
+            loading={sending}
+            disabled={!input.trim()}
+          >
             <Send className="h-3.5 w-3.5" />
           </Button>
         </form>

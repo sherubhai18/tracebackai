@@ -410,6 +410,7 @@ export function VerificationCenterPage() {
                       <form onSubmit={handleSubmitAnswer} className="flex gap-3">
                         <input
                           type="text"
+                          aria-label="Ownership verification answer"
                           required
                           minLength={2}
                           value={answerText}

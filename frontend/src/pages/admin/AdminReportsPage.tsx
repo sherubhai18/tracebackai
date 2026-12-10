@@ -79,6 +79,7 @@ export function AdminReportsPage({ reportType }: { reportType: 'lost' | 'found' 
             <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
             <input
               type="text"
+              aria-label="Search reports by item, brand, description, or location"
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
@@ -279,6 +280,7 @@ export function AdminReportsPage({ reportType }: { reportType: 'lost' | 'found' 
                 </select>
                 <input
                   type="text"
+                  aria-label="Audit reason for report status change"
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   placeholder="Audit reason (required)..."
