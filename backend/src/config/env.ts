@@ -19,7 +19,12 @@ function parseOrigins(raw: string | undefined): string[] {
   }
   return raw
     .split(',')
-    .map((origin) => origin.trim())
+    .map((origin) =>
+      origin
+        .trim()
+        .replace(/^["']|["']$/g, '')
+        .replace(/\/+$/, '')
+    )
     .filter((origin) => origin.length > 0 && origin !== '*');
 }
 
@@ -34,7 +39,7 @@ export function loadConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || null,
     geminiApiKey: process.env.GEMINI_API_KEY?.trim() || null,
     geminiModel: process.env.GEMINI_MODEL?.trim() || 'gemini-flash-latest',
-    frontendOrigins: parseOrigins(process.env.FRONTEND_ORIGIN),
+    frontendOrigins: parseOrigins(process.env.FRONTEND_ORIGIN ?? process.env.FRONTEND_ORIGINS),
     storageBucket: process.env.STORAGE_BUCKET?.trim() || 'item-photos',
     serveStaticFrontend: process.env.SERVE_STATIC_FRONTEND === 'true',
     staticFrontendDir: process.env.STATIC_FRONTEND_DIR?.trim() || null,

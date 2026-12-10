@@ -87,6 +87,7 @@ describe('Admin Governance, Security Headers, Pagination & Supabase Helpers', ()
     expect(res.headers['x-powered-by']).toBeUndefined();
     expect(res.headers['x-content-type-options']).toBe('nosniff');
     expect(res.headers['content-security-policy']).toContain("default-src 'none'");
+    expect(res.headers['cross-origin-resource-policy']).toBe('cross-origin');
   });
 
   it('rejects disallowed production CORS origins cleanly', async () => {

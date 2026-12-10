@@ -71,6 +71,7 @@ export function createApp(config: AppConfig, deps: AppDependencies = {}): Expres
   app.use(requestContext);
   app.use(
     helmetMiddleware({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
       contentSecurityPolicy: config.serveStaticFrontend
         ? false
         : {
