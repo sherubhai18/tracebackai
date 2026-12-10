@@ -123,7 +123,7 @@ export function LandingPage() {
                   width={1120}
                   height={630}
                   fetchPriority="high"
-                  decoding="async"
+                  decoding="sync"
                   className="h-full w-full object-cover"
                 />
               </div>
