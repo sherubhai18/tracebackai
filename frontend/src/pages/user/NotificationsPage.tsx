@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bell, CheckCheck, ShieldCheck, Sparkles, PackageCheck } from 'lucide-react';
+import { useAsyncEffect } from '../../hooks/useAsyncEffect';
 import { PortalLayout } from '../../layouts/PortalLayout';
 import { useAuth } from '../../context/AuthContext';
 import { apiRequest } from '../../lib/apiClient';
-import { Button, Card } from '../../components/ui/Primitives';
+import { Button, buttonClasses, Card } from '../../components/ui/Primitives';
 import { EmptyState, ErrorBanner, LoadingState, Pagination } from '../../components/ui/Feedback';
 import type { NotificationItem } from '../../types/domain';
 
@@ -49,9 +50,7 @@ export function NotificationsPage() {
     }
   }, [page, refreshBadges]);
 
-  useEffect(() => {
-    void loadNotifications();
-  }, [loadNotifications]);
+  useAsyncEffect(loadNotifications);
 
   async function markOneRead(id: string) {
     try {
@@ -125,7 +124,7 @@ export function NotificationsPage() {
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="text-sm font-semibold text-[#241A3A]">{n.title}</h3>
+                    <h2 className="text-sm font-semibold text-[#241A3A]">{n.title}</h2>
                     {!n.read_at && (
                       <span className="h-2 w-2 rounded-full bg-[#6D3BE8]" aria-label="Unread" />
                     )}
@@ -138,10 +137,12 @@ export function NotificationsPage() {
               </div>
 
               <div className="flex items-center gap-2">
-                <Link to={targetRoute(n)} onClick={() => !n.read_at && void markOneRead(n.id)}>
-                  <Button size="sm" variant="secondary">
-                    Open
-                  </Button>
+                <Link
+                  to={targetRoute(n)}
+                  onClick={() => !n.read_at && void markOneRead(n.id)}
+                  className={buttonClasses('secondary', 'sm')}
+                >
+                  Open
                 </Link>
                 {!n.read_at && (
                   <Button size="sm" variant="ghost" onClick={() => markOneRead(n.id)}>

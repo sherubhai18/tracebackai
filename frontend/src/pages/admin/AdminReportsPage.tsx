@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Eye, Search, Sparkles } from 'lucide-react';
+import { useAsyncEffect } from '../../hooks/useAsyncEffect';
 import { PortalLayout } from '../../layouts/PortalLayout';
 import { apiRequest } from '../../lib/apiClient';
 import { Button, Card } from '../../components/ui/Primitives';
@@ -41,9 +42,7 @@ export function AdminReportsPage({ reportType }: { reportType: 'lost' | 'found' 
     }
   }, [reportType, page, search, category, status]);
 
-  useEffect(() => {
-    void loadReports();
-  }, [loadReports]);
+  useAsyncEffect(loadReports);
 
   async function handleStatusUpdate() {
     if (!selected || reason.trim().length < 3) {
@@ -147,15 +146,15 @@ export function AdminReportsPage({ reportType }: { reportType: 'lost' | 'found' 
             <table className="w-full text-left text-sm">
               <thead className="border-b border-[#EAE4FA] bg-[#F7F5FF]/70 text-xs font-semibold text-[#64748B]">
                 <tr>
-                  <th className="px-4 py-3.5">#</th>
-                  <th className="px-4 py-3.5">Item Details</th>
-                  <th className="px-4 py-3.5">
+                  <th scope="col" className="px-4 py-3.5">#</th>
+                  <th scope="col" className="px-4 py-3.5">Item Details</th>
+                  <th scope="col" className="px-4 py-3.5">
                     {reportType === 'lost' ? 'Reported By' : 'Found By'}
                   </th>
-                  <th className="px-4 py-3.5">Location</th>
-                  <th className="px-4 py-3.5">Date</th>
-                  <th className="px-4 py-3.5">Status</th>
-                  <th className="px-4 py-3.5 text-right">Action</th>
+                  <th scope="col" className="px-4 py-3.5">Location</th>
+                  <th scope="col" className="px-4 py-3.5">Date</th>
+                  <th scope="col" className="px-4 py-3.5">Status</th>
+                  <th scope="col" className="px-4 py-3.5 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EAE4FA]">
@@ -261,9 +260,9 @@ export function AdminReportsPage({ reportType }: { reportType: 'lost' | 'found' 
             )}
 
             <div className="rounded-xl border border-[#EAE4FA] p-4 space-y-3">
-              <h4 className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
                 Update Report Status (Audited)
-              </h4>
+              </h3>
               <div className="grid gap-3 sm:grid-cols-2">
                 <select
                   aria-label="New status"

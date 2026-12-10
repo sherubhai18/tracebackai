@@ -3,11 +3,9 @@ import type { DataRepository } from '../repositories/types.js';
 import type { AuthenticatedUser } from '../types/api.js';
 import { Errors } from '../utils/errors.js';
 
-declare global {
-  namespace Express {
-    interface Request {
-      user?: AuthenticatedUser;
-    }
+declare module 'express-serve-static-core' {
+  interface Request {
+    user?: AuthenticatedUser;
   }
 }
 

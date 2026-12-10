@@ -95,7 +95,7 @@ export function PortalLayout({
     navigate(portal === 'admin' ? '/admin/login' : '/auth');
   }
 
-  const SidebarContent = (
+  const renderSidebar = (scopeLabel: string) => (
     <div className="flex h-full flex-col justify-between bg-white px-4 py-5">
       <div>
         <div className="px-2">
@@ -104,7 +104,7 @@ export function PortalLayout({
           </Link>
         </div>
 
-        <nav className="mt-6 space-y-1" aria-label={`${portal} navigation`}>
+        <nav className="mt-6 space-y-1" aria-label={scopeLabel}>
           {navItems.map((item) => (
             <NavLink
               key={item.to}
@@ -157,9 +157,19 @@ export function PortalLayout({
 
   return (
     <div className="min-h-screen bg-[#FAFAFC] text-[#241A3A]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-[#6D3BE8] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+
       {/* Desktop persistent sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[250px] border-r border-[#EAE4FA] bg-white lg:block">
-        {SidebarContent}
+      <aside
+        aria-label="Primary sidebar"
+        className="fixed inset-y-0 left-0 z-30 hidden w-[250px] border-r border-[#EAE4FA] bg-white lg:block"
+      >
+        {renderSidebar(`${portal} desktop navigation`)}
       </aside>
 
       {/* Mobile slide-over drawer */}
@@ -170,7 +180,10 @@ export function PortalLayout({
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative z-10 w-72 max-w-[85vw] border-r border-[#EAE4FA] bg-white shadow-xl">
+          <aside
+            aria-label="Mobile navigation"
+            className="relative z-10 w-72 max-w-[85vw] border-r border-[#EAE4FA] bg-white shadow-xl"
+          >
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
@@ -179,7 +192,7 @@ export function PortalLayout({
             >
               <X className="h-5 w-5" />
             </button>
-            {SidebarContent}
+            {renderSidebar(`${portal} mobile navigation`)}
           </aside>
         </div>
       )}
@@ -244,7 +257,9 @@ export function PortalLayout({
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-8">{children}</main>
+        <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-8">
+          {children}
+        </main>
       </div>
 
       {assistantOpen && (

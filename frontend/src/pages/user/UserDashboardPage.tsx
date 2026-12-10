@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -9,6 +9,7 @@ import {
   Layers,
   Plus
 } from 'lucide-react';
+import { useAsyncEffect } from '../../hooks/useAsyncEffect';
 import { PortalLayout } from '../../layouts/PortalLayout';
 import { useAuth } from '../../context/AuthContext';
 import { apiRequest } from '../../lib/apiClient';
@@ -56,9 +57,7 @@ export function UserDashboardPage() {
     }
   }, [syncBadges]);
 
-  useEffect(() => {
-    void loadDashboard();
-  }, [loadDashboard]);
+  useAsyncEffect(loadDashboard);
 
   const firstName = user?.full_name?.split(' ')[0] ?? 'there';
 

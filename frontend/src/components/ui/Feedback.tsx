@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { AlertCircle, Inbox, RefreshCw, X } from 'lucide-react';
 import { Button, Card } from './Primitives';
 
@@ -31,7 +31,7 @@ export function EmptyState({
       <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F7F5FF] text-[#6D3BE8]">
         {icon ?? <Inbox className="h-6 w-6" />}
       </div>
-      <h3 className="mt-4 text-base font-semibold text-[#241A3A]">{title}</h3>
+      <h2 className="mt-4 text-base font-semibold text-[#241A3A]">{title}</h2>
       <p className="mt-1.5 max-w-md text-sm text-[#64748B]">{description}</p>
       {action && <div className="mt-5">{action}</div>}
     </Card>
@@ -93,6 +93,17 @@ export function Modal({
   children: ReactNode;
   maxWidth?: string;
 }) {
+  useEffect(() => {
+    if (!open) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   return (

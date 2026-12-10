@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useState, type FormEvent } from 'react';
 import { Plus, Search, Shield, Users } from 'lucide-react';
+import { useAsyncEffect } from '../../hooks/useAsyncEffect';
 import { PortalLayout } from '../../layouts/PortalLayout';
 import { apiRequest } from '../../lib/apiClient';
 import { Button, Card } from '../../components/ui/Primitives';
@@ -46,9 +47,7 @@ export function AdminUsersPage() {
     }
   }, [page, search, roleFilter]);
 
-  useEffect(() => {
-    void loadUsers();
-  }, [loadUsers]);
+  useAsyncEffect(loadUsers);
 
   async function handleAccountStatusChange(
     userId: string,
@@ -154,12 +153,12 @@ export function AdminUsersPage() {
             <table className="w-full text-left text-sm">
               <thead className="border-b border-[#EAE4FA] bg-[#F7F5FF]/70 text-xs font-semibold text-[#64748B]">
                 <tr>
-                  <th className="px-4 py-3.5">User</th>
-                  <th className="px-4 py-3.5">Email</th>
-                  <th className="px-4 py-3.5">Role</th>
-                  <th className="px-4 py-3.5">Reports</th>
-                  <th className="px-4 py-3.5">Status</th>
-                  <th className="px-4 py-3.5 text-right">Actions</th>
+                  <th scope="col" className="px-4 py-3.5">User</th>
+                  <th scope="col" className="px-4 py-3.5">Email</th>
+                  <th scope="col" className="px-4 py-3.5">Role</th>
+                  <th scope="col" className="px-4 py-3.5">Reports</th>
+                  <th scope="col" className="px-4 py-3.5">Status</th>
+                  <th scope="col" className="px-4 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EAE4FA]">

@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { PackageCheck } from 'lucide-react';
+import { useAsyncEffect } from '../../hooks/useAsyncEffect';
 import { PortalLayout } from '../../layouts/PortalLayout';
 import { apiRequest } from '../../lib/apiClient';
 import { Button, Card } from '../../components/ui/Primitives';
@@ -33,9 +34,7 @@ export function AdminRecoveriesPage() {
     }
   }, [statusFilter]);
 
-  useEffect(() => {
-    void loadRecoveries();
-  }, [loadRecoveries]);
+  useAsyncEffect(loadRecoveries);
 
   async function handleTransition() {
     if (!selected) return;
@@ -110,12 +109,12 @@ export function AdminRecoveriesPage() {
             <table className="w-full text-left text-sm">
               <thead className="border-b border-[#EAE4FA] bg-[#F7F5FF]/70 text-xs font-semibold text-[#64748B]">
                 <tr>
-                  <th className="px-4 py-3.5">#</th>
-                  <th className="px-4 py-3.5">Item</th>
-                  <th className="px-4 py-3.5">Claimant</th>
-                  <th className="px-4 py-3.5">Finder</th>
-                  <th className="px-4 py-3.5">Status</th>
-                  <th className="px-4 py-3.5 text-right">Action</th>
+                  <th scope="col" className="px-4 py-3.5">#</th>
+                  <th scope="col" className="px-4 py-3.5">Item</th>
+                  <th scope="col" className="px-4 py-3.5">Claimant</th>
+                  <th scope="col" className="px-4 py-3.5">Finder</th>
+                  <th scope="col" className="px-4 py-3.5">Status</th>
+                  <th scope="col" className="px-4 py-3.5 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EAE4FA]">

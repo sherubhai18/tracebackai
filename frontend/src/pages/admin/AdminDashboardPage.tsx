@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Activity,
@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   Sparkles
 } from 'lucide-react';
+import { useAsyncEffect } from '../../hooks/useAsyncEffect';
 import { PortalLayout } from '../../layouts/PortalLayout';
 import { apiRequest } from '../../lib/apiClient';
 import { Card } from '../../components/ui/Primitives';
@@ -50,9 +51,7 @@ export function AdminDashboardPage() {
     }
   }, []);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useAsyncEffect(load);
 
   const trend = data?.reports_trend ?? [];
   const maxTrendVal = Math.max(1, ...trend.map((t) => t.lost + t.found));

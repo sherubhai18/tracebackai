@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, CheckCircle2, MapPin, PackageCheck } from 'lucide-react';
+import { useAsyncEffect } from '../../hooks/useAsyncEffect';
 import { PortalLayout } from '../../layouts/PortalLayout';
 import { apiRequest } from '../../lib/apiClient';
 import { Button, Card, buttonClasses } from '../../components/ui/Primitives';
@@ -40,9 +41,7 @@ export function MyRecoveriesPage() {
     }
   }, []);
 
-  useEffect(() => {
-    void loadRecoveries();
-  }, [loadRecoveries]);
+  useAsyncEffect(loadRecoveries);
 
   async function handleConfirmHandover(
     recoveryId: string,
@@ -114,9 +113,9 @@ export function MyRecoveriesPage() {
                     </div>
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-base font-semibold text-[#241A3A]">
+                        <h2 className="text-base font-semibold text-[#241A3A]">
                           {rec.item_summary?.item_name ?? 'Recovered Item'}
-                        </h3>
+                        </h2>
                         <StatusBadge status={rec.status} />
                       </div>
                       <p className="mt-1 text-xs text-[#64748B]">

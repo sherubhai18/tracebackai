@@ -1,10 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Eye, EyeOff, Lock, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, ShieldAlert } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { getSupabaseClient } from '../../lib/supabase';
 import { BrandLogo, Button } from '../../components/ui/Primitives';
 import { ErrorBanner } from '../../components/ui/Feedback';
+import { AuthEditorialPanel } from '../../components/domain/AuthEditorialPanel';
 
 export function AdminLoginPage() {
   const [email, setEmail] = useState('');
@@ -46,7 +47,7 @@ export function AdminLoginPage() {
   }
 
   return (
-    <main className="grid min-h-screen bg-white lg:grid-cols-12">
+    <main id="main-content" className="grid min-h-screen bg-white lg:grid-cols-12">
       <div className="flex flex-col justify-between px-6 py-10 sm:px-12 lg:col-span-6 lg:px-16">
         <div className="flex items-center justify-between">
           <Link to="/">
@@ -170,29 +171,17 @@ export function AdminLoginPage() {
         </p>
       </div>
 
-      <div className="hidden flex-col justify-between bg-[#241A3A] p-14 text-white lg:col-span-6 lg:flex">
-        <div className="text-xs font-semibold uppercase tracking-[0.14em] text-[#EAE4FA]/75">
-          TRACEBACK AI · Governance &amp; Review
-        </div>
-        <div className="max-w-md space-y-6">
-          <h2 className="text-3xl font-bold leading-[1.18] tracking-[-0.03em]">
-            Human review for uncertain claims and audited handovers.
-          </h2>
-          <div className="space-y-4 border-t border-white/15 pt-6 text-sm text-[#EAE4FA]/90">
-            <div className="flex items-start gap-3">
-              <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#EAE4FA]" />
-              <span>Email &amp; password only — OAuth sign-in is disabled for Admin accounts.</span>
-            </div>
-            <div className="flex items-start gap-3">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#EAE4FA]" />
-              <span>All administrative reviews and transitions write append-only audit logs.</span>
-            </div>
-          </div>
-        </div>
-        <div className="text-xs text-[#EAE4FA]/55">
-          TRACEBACK AI Platform Administration
-        </div>
-      </div>
+      <AuthEditorialPanel
+        eyebrow="TRACEBACK AI · Governance & Review"
+        headlineTop="Human review for uncertain claims"
+        headlineBottom="and audited handovers."
+        description="Administrative review decisions protect private claimant clues while recording verifiable transitions across every claim and recovery."
+        bullets={[
+          'Email & password only — OAuth sign-in is disabled for Admin accounts.',
+          'All administrative reviews and transitions write append-only audit logs.'
+        ]}
+        footerText="TRACEBACK AI Platform Administration"
+      />
     </main>
   );
 }

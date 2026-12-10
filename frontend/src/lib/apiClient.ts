@@ -96,7 +96,7 @@ export async function apiRequest<T>(
     );
   }
 
-  let parsed: unknown = null;
+  let parsed: unknown;
   try {
     parsed = await response.json();
   } catch {

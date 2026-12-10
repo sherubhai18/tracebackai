@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Eye, Plus, RefreshCw, Sparkles } from 'lucide-react';
+import { useAsyncEffect } from '../../hooks/useAsyncEffect';
 import { PortalLayout } from '../../layouts/PortalLayout';
 import { apiRequest } from '../../lib/apiClient';
 import { Button, Card, buttonClasses } from '../../components/ui/Primitives';
@@ -35,9 +36,7 @@ export function MyReportsPage() {
     }
   }, [tab, page, statusFilter]);
 
-  useEffect(() => {
-    void loadReports();
-  }, [loadReports]);
+  useAsyncEffect(loadReports);
 
   async function handleRetryAnalysis(reportId: string) {
     setBusyId(reportId);
@@ -161,9 +160,9 @@ export function MyReportsPage() {
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-base font-semibold text-[#241A3A]">
+                      <h2 className="text-base font-semibold text-[#241A3A]">
                         {item.item_name || `${item.category} (Found)`}
-                      </h3>
+                      </h2>
                       <StatusBadge status={item.status} />
                       <StatusBadge status={item.analysis_status} />
                     </div>
@@ -242,9 +241,9 @@ export function MyReportsPage() {
             </div>
 
             <div>
-              <h4 className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
                 Description
-              </h4>
+              </h3>
               <p className="mt-1 text-sm text-[#241A3A]">{selected.description}</p>
             </div>
 

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Bot, Send, Sparkles, X } from 'lucide-react';
 import { apiRequest } from '../../lib/apiClient';
 import { Button } from '../ui/Primitives';
@@ -31,6 +31,17 @@ export function AssistantDrawer({
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -69,7 +80,7 @@ export function AssistantDrawer({
       className="fixed inset-0 z-50 flex justify-end bg-[#241A3A]/30 backdrop-blur-[1px]"
       role="dialog"
       aria-modal="true"
-      aria-label="TRACEBACK AI Assistant"
+      aria-labelledby="assistant-drawer-title"
     >
       <div className="flex h-full w-full max-w-md flex-col border-l border-[#EAE4FA] bg-white shadow-2xl">
         {/* Header */}
@@ -79,7 +90,9 @@ export function AssistantDrawer({
               <Bot className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-[#241A3A]">TRACEBACK AI Assistant</h2>
+              <h2 id="assistant-drawer-title" className="text-sm font-semibold text-[#241A3A]">
+                TRACEBACK AI Assistant
+              </h2>
               <p className="text-[11px] text-[#64748B]">
                 Powered by Gemini · Advisory guidance only
               </p>
@@ -96,7 +109,12 @@ export function AssistantDrawer({
         </div>
 
         {/* Messages */}
-        <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
+        <div
+          role="log"
+          aria-live="polite"
+          aria-label="Conversation history"
+          className="flex-1 space-y-3 overflow-y-auto px-5 py-4"
+        >
           {messages.map((m, idx) => (
             <div
               key={`${m.role}-${idx}`}

@@ -66,11 +66,19 @@ export function createApp(config: AppConfig, deps: AppDependencies = {}): Expres
       ? (helmetModule as unknown as { default: typeof helmetModule.default }).default
       : (helmetModule as unknown as typeof helmetModule.default);
 
+  app.disable('x-powered-by');
   app.set('trust proxy', 1);
   app.use(requestContext);
   app.use(
     helmetMiddleware({
-      contentSecurityPolicy: false // Let frontend host / Vite manage CSP if serving static SPA
+      contentSecurityPolicy: config.serveStaticFrontend
+        ? false
+        : {
+            directives: {
+              defaultSrc: ["'none'"],
+              frameAncestors: ["'none'"]
+            }
+          }
     })
   );
   app.use(cors(createCorsOptions(config.frontendOrigins, config.nodeEnv)));

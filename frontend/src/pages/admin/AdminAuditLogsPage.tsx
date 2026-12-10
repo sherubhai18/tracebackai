@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ScrollText, Search } from 'lucide-react';
+import { useAsyncEffect } from '../../hooks/useAsyncEffect';
 import { PortalLayout } from '../../layouts/PortalLayout';
 import { apiRequest } from '../../lib/apiClient';
 import { Card } from '../../components/ui/Primitives';
@@ -42,9 +43,7 @@ export function AdminAuditLogsPage() {
     }
   }, [page, search, actionFilter]);
 
-  useEffect(() => {
-    void loadLogs();
-  }, [loadLogs]);
+  useAsyncEffect(loadLogs);
 
   return (
     <PortalLayout
@@ -110,11 +109,11 @@ export function AdminAuditLogsPage() {
             <table className="w-full text-left text-sm">
               <thead className="border-b border-[#EAE4FA] bg-[#F7F5FF]/70 text-xs font-semibold text-[#64748B]">
                 <tr>
-                  <th className="px-4 py-3.5">Timestamp</th>
-                  <th className="px-4 py-3.5">Actor</th>
-                  <th className="px-4 py-3.5">Action</th>
-                  <th className="px-4 py-3.5">Entity</th>
-                  <th className="px-4 py-3.5">Details</th>
+                  <th scope="col" className="px-4 py-3.5">Timestamp</th>
+                  <th scope="col" className="px-4 py-3.5">Actor</th>
+                  <th scope="col" className="px-4 py-3.5">Action</th>
+                  <th scope="col" className="px-4 py-3.5">Entity</th>
+                  <th scope="col" className="px-4 py-3.5">Details</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EAE4FA]">

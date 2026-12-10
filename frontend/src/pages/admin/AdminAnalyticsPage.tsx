@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { BarChart3 } from 'lucide-react';
+import { useAsyncEffect } from '../../hooks/useAsyncEffect';
 import { PortalLayout } from '../../layouts/PortalLayout';
 import { apiRequest } from '../../lib/apiClient';
 import { Card } from '../../components/ui/Primitives';
@@ -41,9 +42,7 @@ export function AdminAnalyticsPage() {
     }
   }, [days]);
 
-  useEffect(() => {
-    void loadAnalytics();
-  }, [loadAnalytics]);
+  useAsyncEffect(loadAnalytics);
 
   const categories = data?.reports_by_category ?? [];
   const totalCat = Math.max(1, categories.reduce((acc, c) => acc + c.count, 0));

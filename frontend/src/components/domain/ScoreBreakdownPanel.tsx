@@ -34,9 +34,9 @@ export function ScoreBreakdownPanel({
 
       <div className="grid gap-4 md:grid-cols-2">
         <div className="rounded-xl border border-[#EAE4FA] bg-white p-4">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
             Supporting Signals
-          </h4>
+          </h3>
           {matchingAttributes.length === 0 ? (
             <p className="mt-2 text-xs text-[#64748B]">No strong matching attributes recorded.</p>
           ) : (
@@ -52,9 +52,9 @@ export function ScoreBreakdownPanel({
         </div>
 
         <div className="rounded-xl border border-[#EAE4FA] bg-white p-4">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-amber-700">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-amber-700">
             Conflicts &amp; Uncertainty
-          </h4>
+          </h3>
           {conflictingAttributes.length === 0 ? (
             <p className="mt-2 text-xs text-[#64748B]">
               No explicit conflicts detected across reported fields.
@@ -74,9 +74,9 @@ export function ScoreBreakdownPanel({
 
       <div className="rounded-xl border border-[#EAE4FA] bg-white p-4">
         <div className="flex items-center justify-between">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
             Deterministic Signal Breakdown
-          </h4>
+          </h3>
           <span className="text-xs text-[#64748B]">Weights normalized over available signals</span>
         </div>
         <div className="mt-3 space-y-3">

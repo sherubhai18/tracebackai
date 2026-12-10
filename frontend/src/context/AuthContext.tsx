@@ -199,7 +199,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!configured || !backendConfigured || !hasLikelySupabaseSession()) {
-      setLoading(false);
       return () => {
         if (badgeTimerRef.current !== null) {
           window.clearTimeout(badgeTimerRef.current);
@@ -212,17 +211,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
 
     const fastToken = readStoredAccessToken();
-    if (fastToken) {
-      // Verify immediately in parallel while Supabase JS SDK finishes lazy-loading
-      void verifyTokenAndLoadProfile(fastToken);
-    }
-
-    void ensureAuthSubscription().then(async (supabase) => {
-      if (cancelled || !supabase) return;
-      const { data } = await supabase.auth.getSession();
+    queueMicrotask(() => {
       if (cancelled) return;
-      await verifyTokenAndLoadProfile(data.session?.access_token ?? null, {
-        silent: Boolean(fastToken)
+      if (fastToken) {
+        // Verify immediately in parallel while Supabase JS SDK finishes lazy-loading
+        void verifyTokenAndLoadProfile(fastToken);
+      }
+
+      void ensureAuthSubscription().then(async (supabase) => {
+        if (cancelled || !supabase) return;
+        const { data } = await supabase.auth.getSession();
+        if (cancelled) return;
+        await verifyTokenAndLoadProfile(data.session?.access_token ?? null, {
+          silent: Boolean(fastToken)
+        });
       });
     });
 

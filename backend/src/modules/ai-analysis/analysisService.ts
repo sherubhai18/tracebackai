@@ -59,7 +59,7 @@ export class AnalysisService {
         report_id: reportId,
         provider: 'gemini',
         model_name: output.modelName,
-        extracted_attributes: output.attributes as unknown as Record<string, unknown>,
+        extracted_attributes: { ...output.attributes },
         uncertainty: output.attributes.uncertain_attributes,
         raw_response_metadata: output.metadata,
         status: 'completed',

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   CheckCircle2,
@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   Sparkles
 } from 'lucide-react';
+import { useAsyncEffect } from '../../hooks/useAsyncEffect';
 import { PortalLayout } from '../../layouts/PortalLayout';
 import { apiRequest } from '../../lib/apiClient';
 import { Button, Card, buttonClasses } from '../../components/ui/Primitives';
@@ -56,9 +57,7 @@ export function VerificationCenterPage() {
     }
   }, [requestedSessionId, loadSession]);
 
-  useEffect(() => {
-    void loadData();
-  }, [loadData]);
+  useAsyncEffect(loadData);
 
   async function handleStartSessionForClaim(claimId: string) {
     setSubmitting(true);
@@ -197,9 +196,9 @@ export function VerificationCenterPage() {
 
           {!activeSession ? (
             <Card className="p-6 text-center">
-              <h3 className="text-base font-semibold text-[#241A3A]">
+              <h2 className="text-base font-semibold text-[#241A3A]">
                 Ready to verify ownership
-              </h3>
+              </h2>
               <p className="mt-1 text-sm text-[#64748B]">
                 Start your private verification session for{' '}
                 <strong>{claims[0]?.item_summary?.item_name ?? 'your claimed item'}</strong>.
@@ -225,9 +224,9 @@ export function VerificationCenterPage() {
                     />
                   )}
                   <div className="mt-4 flex items-center justify-between gap-2">
-                    <h3 className="text-base font-semibold text-[#241A3A]">
+                    <h2 className="text-base font-semibold text-[#241A3A]">
                       {activeSession.item_context?.item_name ?? 'Claimed Item'}
-                    </h3>
+                    </h2>
                     <StatusBadge status={activeSession.status} />
                   </div>
                   {activeSession.item_context && (
@@ -258,7 +257,7 @@ export function VerificationCenterPage() {
                 </Card>
 
                 <Card className="p-5">
-                  <h4 className="text-sm font-semibold text-[#241A3A]">Verification Progress</h4>
+                  <h3 className="text-sm font-semibold text-[#241A3A]">Verification Progress</h3>
                   <div className="mt-4 space-y-3">
                     {activeSession.questions.map((q, idx) => {
                       const answered = activeSession.answered_question_ids.includes(q.question_id);
@@ -321,9 +320,9 @@ export function VerificationCenterPage() {
                         <Sparkles className="h-4.5 w-4.5" />
                       </div>
                       <div>
-                        <h3 className="text-sm font-semibold text-[#241A3A]">
+                        <h2 className="text-sm font-semibold text-[#241A3A]">
                           Ownership Verification Agent
-                        </h3>
+                        </h2>
                         <p className="text-xs text-[#64748B]">
                           Attempt #{activeSession.attempt_number} ·{' '}
                           {activeSession.answers_submitted_count} of {activeSession.total_questions}{' '}

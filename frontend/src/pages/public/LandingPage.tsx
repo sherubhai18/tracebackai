@@ -18,6 +18,13 @@ export function LandingPage() {
 
   return (
     <div className="min-h-screen bg-white text-[#241A3A]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-[#6D3BE8] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+
       {/* Minimal Architectural Header */}
       <header className="sticky top-0 z-30 border-b border-[#EAE4FA]/80 bg-white/95 backdrop-blur-xs">
         <div className="mx-auto flex h-18 max-w-6xl items-center justify-between px-5 sm:px-8">
@@ -25,7 +32,10 @@ export function LandingPage() {
             <BrandLogo />
           </Link>
 
-          <nav className="hidden items-center gap-9 text-[13px] font-medium text-[#64748B] md:flex">
+          <nav
+            aria-label="Primary navigation"
+            className="hidden items-center gap-9 text-[13px] font-medium text-[#64748B] md:flex"
+          >
             <a href="#workflow" className="hover:text-[#241A3A]">
               Workflow
             </a>
@@ -56,7 +66,7 @@ export function LandingPage() {
         </div>
       </header>
 
-      <main>
+      <main id="main-content">
         {/* LEVEL 1 & 2 — HERO HEADLINE + STUDIO FOCAL VISUAL */}
         <section className="mx-auto max-w-6xl px-5 pb-20 pt-14 sm:px-8 lg:pb-28 lg:pt-20">
           <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">

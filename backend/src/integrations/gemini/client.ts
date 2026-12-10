@@ -339,7 +339,7 @@ export class GeminiAiService implements AiService {
     }
 
     let rawText: string | undefined;
-    let usedModel = this.model;
+    let usedModel: string;
     try {
       const { result: response, modelName } = await this.callModelWithFallback((model, abortSignal) =>
         this.client!.models.generateContent({

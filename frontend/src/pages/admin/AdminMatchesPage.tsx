@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ArrowLeftRight, ArrowRight } from 'lucide-react';
+import { useAsyncEffect } from '../../hooks/useAsyncEffect';
 import { PortalLayout } from '../../layouts/PortalLayout';
 import { apiRequest } from '../../lib/apiClient';
 import { Button, Card } from '../../components/ui/Primitives';
@@ -32,9 +33,7 @@ export function AdminMatchesPage() {
     }
   }, []);
 
-  useEffect(() => {
-    void loadMatches();
-  }, [loadMatches]);
+  useAsyncEffect(loadMatches);
 
   const filtered = matches.filter((m) => {
     if (tab === 'high') return m.score >= 80 && m.status !== 'rejected';

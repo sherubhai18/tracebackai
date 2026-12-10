@@ -1,10 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Eye, EyeOff, KeyRound, Lock, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, KeyRound, ShieldAlert } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { getSupabaseClient } from '../../lib/supabase';
 import { BrandLogo, Button } from '../../components/ui/Primitives';
 import { ErrorBanner } from '../../components/ui/Feedback';
+import { AuthEditorialPanel } from '../../components/domain/AuthEditorialPanel';
 
 type AuthMode = 'login' | 'register' | 'forgot';
 
@@ -34,38 +35,43 @@ function GoogleMark() {
 export function AuthPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const modeParam = searchParams.get('mode');
-  const [mode, setMode] = useState<AuthMode>(modeParam === 'register' ? 'register' : 'login');
+  const [nonRegisterMode, setNonRegisterMode] = useState<'login' | 'forgot'>('login');
+  const mode: AuthMode = modeParam === 'register' ? 'register' : nonRegisterMode;
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [googleSubmitting, setGoogleSubmitting] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const oauthErr =
+      searchParams.get('error_description') ||
+      hashParams.get('error_description') ||
+      searchParams.get('error') ||
+      hashParams.get('error');
+    return oauthErr ? oauthErr.replace(/\+/g, ' ') : null;
+  });
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
 
   const { user, configured, backendConfigured, error: authError, clearError, refreshUser } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (modeParam === 'register' && mode !== 'register') {
-      setMode('register');
-    } else if (modeParam !== 'register' && mode === 'register') {
-      setMode('login');
-    }
-  }, [modeParam]);
-
-  useEffect(() => {
     const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-    const oauthError =
+    const hasOauthError = Boolean(
       searchParams.get('error_description') ||
-      hashParams.get('error_description') ||
-      searchParams.get('error') ||
-      hashParams.get('error');
-
-    if (oauthError) {
-      setErrorMsg(oauthError.replace(/\+/g, ' '));
-      window.history.replaceState(null, '', window.location.pathname + (modeParam === 'register' ? '?mode=register' : ''));
+        hashParams.get('error_description') ||
+        searchParams.get('error') ||
+        hashParams.get('error')
+    );
+    if (hasOauthError) {
+      window.history.replaceState(
+        null,
+        '',
+        window.location.pathname + (modeParam === 'register' ? '?mode=register' : '')
+      );
     }
   }, [searchParams, modeParam]);
 
@@ -76,13 +82,14 @@ export function AuthPage() {
   }, [user, navigate]);
 
   const switchMode = (next: AuthMode) => {
-    setMode(next);
     setErrorMsg(null);
     setInfoMsg(null);
     clearError();
     if (next === 'register') {
+      setNonRegisterMode('login');
       setSearchParams({ mode: 'register' }, { replace: true });
     } else {
+      setNonRegisterMode(next);
       setSearchParams({}, { replace: true });
     }
   };
@@ -191,7 +198,7 @@ export function AuthPage() {
   }
 
   return (
-    <main className="grid min-h-screen bg-white lg:grid-cols-12">
+    <main id="main-content" className="grid min-h-screen bg-white lg:grid-cols-12">
       {/* Left Form Canvas */}
       <div className="flex flex-col justify-between px-6 py-10 sm:px-12 lg:col-span-6 lg:px-16">
         <div className="flex items-center justify-between">
@@ -426,39 +433,16 @@ export function AuthPage() {
         </p>
       </div>
 
-      {/* Right Editorial Showcase Panel */}
-      <div className="hidden flex-col justify-between bg-[#241A3A] p-14 text-white lg:col-span-6 lg:flex">
-        <div className="text-xs font-semibold uppercase tracking-[0.14em] text-[#EAE4FA]/75">
-          Explainable Recovery Architecture
-        </div>
-
-        <div className="max-w-md space-y-8">
-          <h2 className="text-3xl font-bold leading-[1.18] tracking-[-0.03em] text-white">
-            Fewer false leads.
-            <br />
-            Verified ownership before handover.
-          </h2>
-          <p className="text-sm leading-relaxed text-[#EAE4FA]/80">
-            TRACEBACK AI separates visible item attributes from confidential ownership evidence—so
-            candidates are transparent while private clues remain strictly protected.
-          </p>
-
-          <div className="space-y-4 border-t border-white/15 pt-6 text-sm text-[#EAE4FA]/90">
-            <div className="flex items-start gap-3">
-              <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#EAE4FA]" />
-              <span>Private verification clues never leave the server evaluation boundary.</span>
-            </div>
-            <div className="flex items-start gap-3">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#EAE4FA]" />
-              <span>Every disputed or uncertain claim routes to human admin review.</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="text-xs text-[#EAE4FA]/55">
-          TRACEBACK AI · White is the canvas, purple is the identity.
-        </div>
-      </div>
+      <AuthEditorialPanel
+        headlineTop="Fewer false leads."
+        headlineBottom="Verified ownership before handover."
+        description="TRACEBACK AI separates visible item attributes from confidential ownership evidence—so candidates are transparent while private clues remain strictly protected."
+        bullets={[
+          'Private verification clues never leave the server evaluation boundary.',
+          'Every disputed or uncertain claim routes to human admin review.'
+        ]}
+        footerText="TRACEBACK AI · White is the canvas, purple is the identity."
+      />
     </main>
   );
 }
